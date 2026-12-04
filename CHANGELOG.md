@@ -1,3 +1,7 @@
+## 0.0.3
+
+- Added Dartdoc API documentation comments for library and `AppLockController`.
+
 ## 0.0.2
 
 - Added CI validation workflow and pub.dev status badges.

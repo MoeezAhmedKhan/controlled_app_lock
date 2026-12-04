@@ -9,6 +9,8 @@ import 'package:controlled_app_lock/src/app_lock_suppression.dart';
 import 'package:controlled_app_lock/src/app_lock_suppression_mode.dart';
 import 'package:controlled_app_lock/src/app_lock_exemption_lifecycle_policy.dart';
 
+/// Controls application lock state, inactivity timeouts, lifecycle locking,
+/// task suppressions, and screen-level exemptions.
 class AppLockController {
   AppLockState _state;
 
@@ -29,20 +31,27 @@ class AppLockController {
 
   late final AppLockLifecycleObserver _lifecycleObserver = AppLockLifecycleObserver(onStateChanged: _handleLifecycleStateChanged);
 
+  /// Creates an [AppLockController] with an optional [exemptionLifecyclePolicy].
   AppLockController({this.exemptionLifecyclePolicy = AppLockExemptionLifecyclePolicy.ignoreBackgroundResumeLock}) : _state = AppLockState();
 
+  /// The current lock and enablement state of the application.
   AppLockState get state => _state;
 
+  /// A broadcast stream emitting updates whenever [state] changes.
   Stream<AppLockState> get stateStream => _stateStreamController.stream;
 
+  /// Whether at least one screen exemption is currently active.
   bool get isScreenExempt => _activeScreenExemptions.isNotEmpty;
 
+  /// A broadcast stream emitting `true` or `false` when screen exemption status changes.
   Stream<bool> get screenExemptionStream => _screenExemptionStreamController.stream;
 
+  /// Determines how background-resume locking behaves while a screen is exempt.
   final AppLockExemptionLifecyclePolicy exemptionLifecyclePolicy;
 
   bool _lockedByBackgroundResume = false;
 
+  /// Whether the lock screen should be displayed over an otherwise exempt screen.
   bool get shouldShowLockOnExemptScreen =>
       exemptionLifecyclePolicy == AppLockExemptionLifecyclePolicy.lockOnBackgroundResume && _state.isLocked && _lockedByBackgroundResume;
 
@@ -51,7 +60,7 @@ class AppLockController {
     _stateStreamController.add(newState);
   }
 
-  // Enable AppLock and start the idle timer.
+  /// Enables AppLock and starts the idle timer.
   void enable() {
     if (!_state.isEnabled) {
       _emit(_state.copyWith(isEnabled: true));
@@ -60,7 +69,7 @@ class AppLockController {
     _resetIdleTimer();
   }
 
-  // Disable AppLock and cancel the idle timer.
+  /// Disables AppLock and cancels the idle timer.
   void disable() {
     _cancelIdleTimer();
     _lockedByBackgroundResume = false;
@@ -70,7 +79,7 @@ class AppLockController {
     }
   }
 
-  // Explicit manual locking always works when AppLock is enabled.
+  /// Immediately locks the application when AppLock is enabled.
   void lock() {
     if (!_state.isEnabled || _state.isLocked) return;
 
@@ -79,7 +88,7 @@ class AppLockController {
     _emit(_state.copyWith(isLocked: true));
   }
 
-  // Background-resume locking bypasses task suppression.
+  /// Background-resume locking bypasses task suppression.
   void _lockForBackgroundResume() {
     _cancelIdleTimer();
 
@@ -92,7 +101,7 @@ class AppLockController {
     }
   }
 
-  // Unlock AppLock and restart the idle timer.
+  /// Unlocks the application and restarts the idle timer.
   void unlock() {
     if (_state.isEnabled && _state.isLocked) {
       _lockedByBackgroundResume = false;
@@ -101,7 +110,7 @@ class AppLockController {
     }
   }
 
-  // Register a temporary task suppression.
+  /// Registers a temporary task suppression using the given [mode].
   AppLockSuppression suppress(AppLockSuppressionMode mode) {
     final id = _nextSuppressionId++;
     _activeSuppressions[id] = mode;
@@ -111,7 +120,7 @@ class AppLockController {
     return AppLockSuppression(mode: mode, onRelease: () => _releaseSuppression(id));
   }
 
-  // Release only the matching suppression.
+  /// Release only the matching suppression.
   void _releaseSuppression(int id) {
     final removed = _activeSuppressions.remove(id);
 
@@ -120,7 +129,8 @@ class AppLockController {
     _resetIdleTimer();
   }
 
-  // Automatically release suppression when the task finishes.
+  /// Runs an asynchronous [task] while suppressing locking with [mode],
+  /// automatically releasing the suppression when the task completes.
   Future<T> runWithSuppression<T>(AppLockSuppressionMode mode, Future<T> Function() task) async {
     final suppression = suppress(mode);
 
@@ -131,17 +141,17 @@ class AppLockController {
     }
   }
 
-  // Start lifecycle observation.
+  /// Starts observing application lifecycle state changes.
   void startLifecycleObservation() {
     _lifecycleObserver.start();
   }
 
-  // Stop lifecycle observation without disposing the controller.
+  /// Stops observing application lifecycle state changes without disposing the controller.
   void stopLifecycleObservation() {
     _lifecycleObserver.dispose();
   }
 
-  // Process app lifecycle changes.
+  /// Process app lifecycle changes.
   void _handleLifecycleStateChanged(AppLifecycleState state) {
     final ignoresLifecycle = _activeSuppressions.values.contains(AppLockSuppressionMode.ignoreLifecycle);
 
@@ -166,7 +176,7 @@ class AppLockController {
     }
   }
 
-  // Apply the security lock after a background transition.
+  /// Apply the security lock after a background transition.
   void _applyPendingLockIfNeeded() {
     if (!_wasBackgrounded) return;
 
@@ -174,7 +184,7 @@ class AppLockController {
     _lockForBackgroundResume();
   }
 
-  // Register a temporary screen exemption.
+  /// Registers a temporary screen exemption and returns a handle to release it.
   AppLockScreenExemption exemptScreen() {
     final id = _nextScreenExemptionId++;
     final wasExempt = isScreenExempt;
@@ -202,7 +212,7 @@ class AppLockController {
     );
   }
 
-  // Configure or disable idle timeout.
+  /// Configures the inactivity [timeout] duration, or disables it when `null`.
   void configureIdleTimeout(Duration? timeout) {
     if (timeout != null && timeout <= Duration.zero) {
       throw ArgumentError.value(timeout, 'timeout', 'Must be positive');
@@ -212,7 +222,7 @@ class AppLockController {
     _resetIdleTimer();
   }
 
-  // Reset idle timeout after supported user activity.
+  /// Resets the inactivity timer in response to user interaction.
   void notifyUserActivity() {
     _resetIdleTimer();
   }
@@ -245,7 +255,7 @@ class AppLockController {
     _emit(_state.copyWith(isLocked: true));
   }
 
-  // Close timers, observers and streams.
+  /// Cancels timers, stops lifecycle observation, and closes internal streams.
   Future<void> dispose() async {
     _cancelIdleTimer();
     _lifecycleObserver.dispose();
