@@ -1,6 +1,6 @@
 name: controlled_app_lock
 description: Lifecycle-aware application lock for Flutter with idle timeout, background lock, suppression modes, and screen-level exemptions.
-version: 0.0.1
+version: 0.0.2
 repository: https://github.com/MoeezAhmedKhan/controlled_app_lock
 issue_tracker: https://github.com/MoeezAhmedKhan/controlled_app_lock/issues
 

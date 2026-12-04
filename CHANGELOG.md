@@ -1,3 +1,8 @@
+## 0.0.2
+
+- Added CI validation workflow and pub.dev status badges.
+- Improved README layout, section dividers, and visual formatting.
+
 ## 0.0.1
 
 - Initial release of controlled_app_lock.

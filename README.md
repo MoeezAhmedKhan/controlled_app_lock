@@ -1,11 +1,25 @@
-# controlled_app_lock
+# Controlled App Lock 🔐
 
-A lightweight, developer-controlled AppLock package for Flutter. Manage inactivity timeouts, background-resume locking, custom lock screens, task-based lock suppression, and screen-level exemptions with zero third-party dependencies.
+[![pub package](https://img.shields.io/pub/v/controlled_app_lock.svg)](https://pub.dev/packages/controlled_app_lock)
+[![validate](https://github.com/MoeezAhmedKhan/controlled_app_lock/actions/workflows/ci.yml/badge.svg)](https://github.com/MoeezAhmedKhan/controlled_app_lock/actions/workflows/ci.yml)
+[![likes](https://img.shields.io/pub/likes/controlled_app_lock)](https://pub.dev/packages/controlled_app_lock/score)
+[![pub points](https://img.shields.io/pub/points/controlled_app_lock)](https://pub.dev/packages/controlled_app_lock/score)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## Demo
+A lightweight, developer-controlled **AppLock** package for Flutter. Manage inactivity timeouts, background-resume locking, custom lock screens, task-based lock suppression, and screen-level exemptions with **zero third-party dependencies**.
+
+---
+
+## 📦 Pub.dev Package
+
+View and install this package directly from [pub.dev/packages/controlled_app_lock](https://pub.dev/packages/controlled_app_lock).
+
+---
+
+## Preview 🎬
 ![controlled_app_lock Demo](https://raw.githubusercontent.com/MoeezAhmedKhan/controlled_app_lock/main/assets/demo.gif)
 
-## Features
+## ✨ Features
 
 - **Centralized Control:** Programmatically `enable()`, `disable()`, `lock()`, and `unlock()`.
 - **Lifecycle & Idle Locking:** Auto-lock on background resume and after a configurable inactivity timeout.
@@ -13,18 +27,18 @@ A lightweight, developer-controlled AppLock package for Flutter. Manage inactivi
 - **Screen Exemptions:** Exempt specific screens from lock overlays via `AppLockExemptScope` without manually passing the controller.
 - **Reactive State:** Observe lock state changes via `stateStream` or `AppLockControllerScope.of(context)`.
 
-## Requirements
+## 📋 Requirements
 
 - Flutter `>=3.32.0`
 - Dart `>=3.8.0`
 
-## Installation
+## ⚙️ Installation
 
 ```bash
 flutter pub add controlled_app_lock
 ```
 
-## Quick Start
+## 🚀 Quick Start
 
 Initialize `AppLockController` once at your app's root widget and wrap your app inside `AppLockGate`:
 
@@ -81,7 +95,7 @@ class _MyAppState extends State<MyApp> {
 
 > **Global Scope Tip:** Enabling the controller once at root protects all screens automatically. Do not call `enable()` again on child screens, and do not call `disable()` inside a child screen's `dispose()`.
 
-## Suppression Modes
+## 🛡️ Suppression Modes
 
 Use `runWithSuppression` to prevent unwanted locks during foreground operations or external system UI flows:
 
@@ -104,7 +118,7 @@ AppLockSuppressionMode.ignoreLifecycle,
 );
 ```
 
-## Screen Exemptions & Controller Access
+## 🔓 Screen Exemptions & Controller Access
 
 ### 1. Automatic Screen Exemption (`AppLockExemptScope`)
 Wrap any route in `AppLockExemptScope` to hide the lock overlay on that screen. Passing `controller` is optional because `AppLockGate` provides it automatically down the widget tree via `InheritedWidget`. It automatically registers the exemption when mounted and releases it when disposed:
@@ -156,7 +170,7 @@ class _PaymentQrScreenState extends State<PaymentQrScreen> {
 }
 ```
 
-## Manual Controls & State Observation
+## 🎛️ Manual Controls & State Observation
 
 ```dart
 // Manual actions
@@ -175,11 +189,11 @@ print('Enabled: ${state.isEnabled}, Locked: ${state.isLocked}');
 });
 ```
 
-## Security Notes
+## 🔒 Security Notes
 
 - `AppLockGate` blocks pointer interaction (`AbsorbPointer`) while locked, but your app must handle actual authentication (PIN, password, biometrics) before calling `controller.unlock()`.
 - Always protect sensitive backend endpoints and business logic independently.
 
-## License
+## 📄 License
 
 See the [LICENSE](LICENSE) file for details.
