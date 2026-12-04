@@ -1,0 +1,21 @@
+name: controlled_app_lock_example
+description: Demonstrates how to use the controlled_app_lock package.
+publish_to: none
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  controlled_app_lock:
+    path: ../
+  image_picker: ^1.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
